@@ -1346,6 +1346,20 @@ body.tv-mode {
   break-inside: avoid;
 }
 
+.print-picture-card.has-question {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.print-picture-question {
+  font-size: 11pt;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  padding: 0.04in 0.06in;
+  overflow-wrap: anywhere;
+  color: #000;
+}
+
 .print-picture-box {
   min-height: 0;
   display: flex;
@@ -1638,6 +1652,7 @@ function buildSlidesFromRounds(rounds) {
         images: round.questions.map((item, index) => ({
           number: index + 1,
           media: item.media,
+          question: item.question,
           answer: item.answer
         }))
       });
@@ -2743,7 +2758,8 @@ function renderPrintPage(mode = "all") {
         </div>
         <div class="print-picture-grid">
           ${filled.map(img => img ? `
-            <div class="print-picture-card">
+            <div class="print-picture-card${String(img.question ?? "").trim() ? " has-question" : ""}">
+              ${String(img.question ?? "").trim() ? `<div class="print-picture-question">${escapeHtml(String(img.question).trim())}</div>` : ""}
               <div class="print-picture-box"><img src="/images/${escapeHtml(img.media)}" alt="Picture ${escapeHtml(img.number)}"></div>
               <div class="print-answer-line">${escapeHtml(img.number)} ____________________</div>
             </div>` : `<div class="print-picture-card print-empty-card"></div>`).join("")}
