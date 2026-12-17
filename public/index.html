@@ -1444,7 +1444,26 @@ body.tv-mode {
     print-color-adjust:exact;
   }
 }
+/* Automatic matching handout sizing */
+.print-matching-panel {
+  display:flex;
+  flex-direction:column;
+}
 
+.print-matching-panel-title {
+  flex-shrink:0;
+}
+
+.print-matching-list {
+  flex:1;
+  min-height:0;
+}
+
+.print-matching-question,
+.print-matching-option {
+  flex-shrink:0;
+  overflow-wrap:anywhere;
+}
   </style>
 </head>
 <body>
@@ -3696,9 +3715,55 @@ function render() {
     reinforceBgosKeepAwake();
   }
 }
+function fitMatchingHandouts() {
+  document.querySelectorAll(".print-matching-list")
+    .forEach(list => {
+      const rows = Array.from(list.children);
+      if (!rows.length || !list.clientHeight) return;
 
+      const isClues = rows[0].classList.contains(
+        "print-matching-question"
+      );
+
+      let size = isClues ? 16 : 18;
+      const minimum = 7;
+
+      rows.forEach(row => {
+        row.style.flexGrow = "0";
+        row.style.minHeight = "0";
+        row.style.lineHeight = "1.12";
+        row.style.paddingTop = ".025in";
+        row.style.paddingBottom = ".025in";
+      });
+
+      while (size >= minimum) {
+        rows.forEach(row => {
+          row.style.fontSize = size + "pt";
+        });
+
+        if (list.scrollHeight <= list.clientHeight) {
+          break;
+        }
+
+        size -= 0.25;
+      }
+
+      if (list.scrollHeight <= list.clientHeight) {
+        rows.forEach(row => {
+          row.style.flexGrow = "1";
+        });
+      } else {
+        console.warn("Matching handout exceeds page space.");
+      }
+    });
+}
+
+window.addEventListener(
+  "beforeprint", fitMatchingHandouts
+);
 function runTextFitting() {
   fitQuestionText();
+  fitMatchingHandouts();
   fitQuestionList();
   fitIntroPage();
   fitRulesPage();
